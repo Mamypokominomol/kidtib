@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thinking of You | เรื่องราวของเรา</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..900;1,400..900&family=Kanit:wght@200;300;400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --rose-primary: #e11d48;
+            --rose-soft: #fff1f2;
+            --rose-deep: #881337;
+        }
+        body {
+            background-color: var(--rose-soft);
+            font-family: 'Kanit', sans-serif;
+            color: var(--rose-deep);
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+        }
+        .serif { font-family: 'Playfair Display', serif; }
+        
+        /* Glassmorphism */
+        .glass {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+        }
+
+        /* Animations */
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 1s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .highlight-circle {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            border: 2px solid #fda4af;
+            padding: 3px;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+        .highlight-circle:hover {
+            border-color: var(--rose-primary);
+            transform: scale(1.1);
+        }
+
+        @keyframes heart-zoom {
+            0%, 100% { transform: scale(1); opacity: 0.8; }
+            50% { transform: scale(1.1); opacity: 1; }
+        }
+        .heart-pulse { animation: heart-zoom 2s infinite ease-in-out; }
+
+        /* Hidden Sections */
+        #main-content, #story-content, #music-btn { display: none; }
+
+        /* Image Zoom Styles */
+        .zoomable-img {
+            cursor: pointer;
+            transition: opacity 0.3s;
+        }
+        .zoomable-img:hover {
+            opacity: 0.85;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Audio -->
+    <audio id="bgMusic" loop>
+        <!-- เปลี่ยนชื่อไฟล์เพลงได้ตรงนี้ -->
+        <source src="love.mp3" type="audio/mpeg">
+    </audio>
+
+    <!-- Music Control -->
+    <div id="music-btn" class="fixed bottom-6 right-6 z-40">
+        <button onclick="toggleMusic()" class="w-12 h-12 glass rounded-full flex items-center justify-center shadow-lg text-rose-500 transition-transform hover:scale-110">
+            <span id="music-icon">🔊</span>
+        </button>
+    </div>
+
+    <!-- Image Modal (Lightbox) -->
+    <div id="imageModal" class="fixed inset-0 z-[200] hidden items-center justify-center bg-black/85 backdrop-blur-md opacity-0 transition-opacity duration-300">
+        <button onclick="closeModal()" class="absolute top-6 right-6 text-white/70 hover:text-white text-5xl transition-colors">&times;</button>
+        <img id="modalImg" src="" class="max-w-[95%] max-h-[90vh] object-contain rounded-xl shadow-2xl transform scale-95 transition-transform duration-300">
+    </div>
+
+    <!-- 1. Password Screen -->
+    <div id="auth-screen" class="fixed inset-0 z-[100] flex flex-col items-center justify-center p-6 bg-rose-50 transition-opacity duration-1000">
+        <div class="text-center mb-10">
+            <div class="text-rose-400 text-7xl mb-6 heart-pulse">❤</div>
+            <h2 class="serif italic text-2xl text-rose-800">A Secret Letter for You</h2>
+            <p class="text-rose-300 text-xs tracking-widest mt-2 uppercase">Please Identify Yourself</p>
+        </div>
+        <div class="w-full max-w-xs text-center">
+            <input type="text" id="passInput" placeholder="ใครคือคนโปรดของคุณ?" 
+                   class="w-full bg-transparent border-b-2 border-rose-200 text-center text-2xl py-3 focus:outline-none focus:border-rose-500 transition-colors text-rose-900 placeholder:text-rose-200">
+            <button onclick="checkAccess()" class="mt-12 px-14 py-4 bg-rose-600 text-white rounded-full text-[10px] tracking-[0.4em] uppercase shadow-2xl shadow-rose-200 hover:bg-rose-700 transition-all active:scale-95">
+                Unlock Experience
+            </button>
+            <p id="errorMsg" class="text-rose-400 text-xs mt-6 opacity-0 transition-opacity duration-300 italic">ไม่ใช่นะ... ลองอีกครั้งนะคนดี</p>
+        </div>
+    </div>
+
+    <!-- 2. Main Letter Screen -->
+    <div id="main-content">
+        <header class="pt-24 pb-12 text-center reveal">
+            <span class="text-[10px] tracking-[0.6em] text-rose-400 uppercase font-semibold">Special Delivery</span>
+            <h1 class="serif text-5xl md:text-7xl font-light text-rose-900 italic mt-4">I Miss Tim❤️</h1>
+            <div class="h-px w-20 bg-rose-200 mx-auto mt-10"></div>
+        </header>
+
+        <main class="max-w-4xl mx-auto px-6">
+            <!-- Content & Images -->
+            <section class="grid grid-cols-1 md:grid-cols-2 gap-12 py-16 items-center">
+                <div class="reveal">
+                    <div class="p-3 bg-white shadow-2xl rounded-sm transform -rotate-3 transition-transform hover:rotate-0 duration-700">
+                       <img src="tim1.jfif" class="w-full h-[500px] object-cover zoomable-img" alt="Tim 1">
+                    </div>
+                </div>
+                <div class="reveal md:mt-32">
+                    <div class="space-y-8 text-rose-900/70 font-light text-lg leading-relaxed">
+                        <p>นี่เราคิดถึงคุณ ขนาดที่ลงทุนสร้างเว็บเลยหรอเนี่ยจะบ้าา เที่ยวสนุกไหมเอ๋ย ทางนี้คิดถึงคุณมากเลยน้าา</p>
+                        <p>แด่คุณผู้ทำให้กระผมหลง❤️</p>
+                    </div>
+                    <div class="mt-12 p-3 bg-white shadow-2xl rounded-sm transform rotate-3 transition-transform hover:rotate-0 duration-700">
+                       <img src="tim2.jfif" class="w-full h-[500px] object-cover zoomable-img" alt="Tim 2">
+                    </div>
+                </div>
+            </section>
+
+            <!-- Reply Form -->
+            <section class="py-24 reveal">
+                <div class="glass p-10 md:p-16 rounded-[3rem]">
+                    <div class="text-center mb-10">
+                        <h3 class="serif text-3xl italic text-rose-800">ฝากข้อความถึงหน่อยสิ</h3>
+                        <p class="text-rose-400 text-sm mt-3 font-light italic">ผมรอดูข้อความของคุณอยู่น้าา อิอิ...</p>
+                    </div>
+
+                    <form id="replyForm" class="space-y-6">
+                        <textarea id="userMsg" name="message" rows="4" required class="w-full bg-white/50 rounded-2xl p-5 border border-rose-100 focus:outline-none focus:ring-2 focus:ring-rose-200 text-rose-900 placeholder:text-rose-200" placeholder="พิมพ์บอกอะไรหน่อยสิ..."></textarea>
+                        
+                        <!-- เอาส่วนอัปโหลดไฟล์ออกแล้ว -->
+
+                        <button type="submit" id="submitBtn" class="w-full py-5 bg-rose-600 text-white rounded-full text-xs tracking-[0.5em] uppercase shadow-lg shadow-rose-200 hover:bg-rose-700 transition-all flex items-center justify-center">
+                            <span>Send Message</span>
+                        </button>
+                    </form>
+
+                    <!-- AI Feedback / Success Message -->
+                    <div id="aiBox" class="hidden mt-12 pt-10 border-t border-rose-100 animate-fade-in text-center">
+                        <p id="aiText" class="serif text-xl italic text-rose-700 leading-relaxed"></p>
+                        <button onclick="showStoryHighlights()" class="mt-10 text-rose-400 text-[10px] tracking-[0.4em] uppercase border-b border-rose-200 pb-1 transition-colors hover:text-rose-600 hover:border-rose-400">
+                            Click to View Our Story
+                        </button>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- 3. Story Highlights Screen -->
+    <div id="story-content" class="min-h-screen pb-32">
+        <div class="max-w-4xl mx-auto px-6">
+            <!-- Header -->
+            <header class="py-20 text-center">
+                <h2 class="serif text-4xl md:text-6xl text-rose-900 italic mb-4">Our Highlights</h2>
+                <p class="text-rose-400 tracking-[0.4em] uppercase text-[10px]">บันทึกความทรงจำของเรา</p>
+                <div class="h-px w-20 bg-rose-200 mx-auto mt-10"></div>
+            </header>
+
+            <!-- IG Style Highlights -->
+            <!-- แก้ไขแท็ก img ให้สมบูรณ์และใส่ class zoomable-img -->
+            <div class="flex justify-center space-x-4 md:space-x-6 mb-20 overflow-x-auto py-4 px-2">
+                <div class="flex flex-col items-center flex-shrink-0">
+                    <div class="highlight-circle overflow-hidden bg-white">
+                        <img src="tim3.jfif" class="w-full h-full object-cover zoomable-img rounded-full" alt="Day 1">
+                    </div>
+                    <span class="text-[9px] mt-3 uppercase tracking-widest text-rose-400">Day 1</span>
+                </div>
+                <div class="flex flex-col items-center flex-shrink-0">
+                    <div class="highlight-circle overflow-hidden bg-white">
+                        <img src="tim4.jfif" class="w-full h-full object-cover zoomable-img rounded-full" alt="First Date">
+                    </div>
+                    <span class="text-[9px] mt-3 uppercase tracking-widest text-rose-400">First Date</span>
+                </div>
+                <div class="flex flex-col items-center flex-shrink-0">
+                    <div class="highlight-circle overflow-hidden bg-white">
+                        <img src="tim5.jfif" class="w-full h-full object-cover zoomable-img rounded-full" alt="Travel">
+                    </div>
+                    <span class="text-[9px] mt-3 uppercase tracking-widest text-rose-400">Travel</span>
+                </div>
+                <div class="flex flex-col items-center flex-shrink-0">
+                    <div class="highlight-circle overflow-hidden bg-white">
+                       <img src="tim8.jfif" class="w-full h-full object-cover zoomable-img rounded-full" alt="Us">
+                    </div>
+                    <span class="text-[9px] mt-3 uppercase tracking-widest text-rose-400">Us</span>
+                </div>
+            </div>
+
+            <!-- Detailed Storyboard -->
+            <div class="space-y-32">
+                <!-- Highlight 1 -->
+                <div class="story-item reveal flex flex-col md:flex-row items-center gap-10">
+                    <div class="w-full md:w-1/2">
+                        <div class="p-4 bg-white shadow-xl rounded-2xl transform transition-transform hover:scale-[1.02] duration-300">
+                            <!-- แก้ไขแท็ก img -->
+                            <img src="tim6.jfif" class="w-full h-[500px] object-cover rounded-xl zoomable-img" alt="Story 1">
+                        </div>
+                    </div>
+                    <div class="w-full md:w-1/2 text-left space-y-4">
+                        <span class="serif italic text-rose-300 text-3xl">01</span>
+                        <h3 class="serif text-2xl text-rose-800">คนไข้ยิ้มได้กระผม ก็ดีใจละ...</h3>
+                        <p class="text-rose-900/60 font-light leading-relaxed"> รูปนี้ทิมเป็นลมปะ สู้ๆน้าา เป็นกำลังใจให้ คนไข้คนนี้ สุขภาพร่างกายแข็งแรงเข้าไว้สู้ๆ...</p>
+                    </div>
+                </div>
+
+                <!-- Highlight 2 -->
+                <div class="story-item reveal flex flex-col md:flex-row-reverse items-center gap-10">
+                    <div class="w-full md:w-1/2">
+                        <div class="p-4 bg-white shadow-xl rounded-2xl transform transition-transform hover:scale-[1.02] duration-300">
+                            <img src="tim7.jfif" class="w-full h-[500px] object-cover rounded-xl zoomable-img" alt="Story 2">
+                        </div>
+                    </div>
+                    <div class="w-full md:w-1/2 text-right md:text-right text-left space-y-4">
+                        <span class="serif italic text-rose-300 text-3xl">02</span>
+                        <h3 class="serif text-2xl text-rose-800">เด็กติดเกม ดึงมือเราซะเกือบหลุดเลยน้าา</h3>
+                        <p class="text-rose-900/60 font-light leading-relaxed">ไว้มาเล่นกันอีกนะ มีหลายเกมที่เราเล่นเลย เดี๋ยวจะบิดเพื่อนมาเล่นกับทิมอีก อิอิ</p>
+                    </div>
+                </div>
+
+                <!-- Highlight 3 -->
+                <div class="story-item reveal text-center max-w-2xl mx-auto space-y-8">
+                    <div class="p-4 bg-white shadow-2xl rounded-2xl inline-block w-full transform transition-transform hover:scale-[1.02] duration-300">
+                        <img src="tim2.jfif" class="w-full h-[500px] object-cover rounded-xl zoomable-img" alt="Story 3">
+                    </div>
+                    <div class="space-y-4">
+                        <h3 class="serif text-3xl italic text-rose-800">หนูไปโดนอะไรมาเนี่ยย</h3>
+                        <p class="text-rose-900/60 font-light text-lg">น่ารักน่าเอ็นดูจังเลยย เล่นซนหรอลูก แป้งเต็มหน้าเลยย ขอจุ๊ปที อิอิ</p>
+                        <div class="pt-10 text-rose-400 text-[10px] tracking-[1em] uppercase">I Love You, Forever</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Restart Button -->
+            <div class="mt-40 text-center">
+                <button onclick="location.reload()" class="px-10 py-3 border border-rose-200 text-rose-300 text-[9px] tracking-widest uppercase hover:bg-rose-50 hover:text-rose-500 transition-all rounded-full">
+                    Restart Experience
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const PASS = "ทิม";
+        let isMusicPlaying = false;
+        const music = document.getElementById('bgMusic');
+
+        // --- ระบบรหัสผ่าน ---
+        function checkAccess() {
+            const input = document.getElementById('passInput').value.trim();
+            if (input === PASS) {
+                unlock();
+            } else {
+                const err = document.getElementById('errorMsg');
+                err.style.opacity = '1';
+                setTimeout(() => err.style.opacity = '0', 2000);
+            }
+        }
+
+        document.getElementById('passInput').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') checkAccess();
+        });
+
+        function unlock() {
+            const auth = document.getElementById('auth-screen');
+            auth.style.opacity = '0';
+            setTimeout(() => {
+                auth.style.display = 'none';
+                document.getElementById('main-content').style.display = 'block';
+                document.getElementById('music-btn').style.display = 'block';
+                playMusic();
+                initReveal();
+                window.scrollTo(0, 0);
+            }, 800);
+        }
+
+        // --- ระบบเสียงเพลง ---
+        function playMusic() {
+            music.play().then(() => isMusicPlaying = true).catch(() => {
+                // Browser อาจจะบล็อค Autoplay ต้องให้ผู้ใช้กดเอง
+                console.log("Autoplay prevented. User needs to interact first.");
+            });
+        }
+
+        function toggleMusic() {
+            const icon = document.getElementById('music-icon');
+            if (isMusicPlaying) {
+                music.pause();
+                icon.innerText = "🔇";
+            } else {
+                music.play();
+                icon.innerText = "🔊";
+            }
+            isMusicPlaying = !isMusicPlaying;
+        }
+
+        // --- ระบบ Animation ค่อยๆ โผล่ ---
+        function initReveal() {
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('active');
+                        // เลิก observe หลังจากแสดงแล้ว เพื่อลดภาระเครื่อง
+                        observer.unobserve(entry.target);
+                    }
+                });
+            }, { threshold: 0.1 });
+            
+            // รอสักนิดให้ DOM พร้อม
+            setTimeout(() => {
+                document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+            }, 100);
+        }
+
+        // --- ระบบส่งข้อความ (Formspree) ---
+        document.getElementById('replyForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('submitBtn');
+            const userMsg = document.getElementById('userMsg').value;
+            
+            btn.disabled = true;
+            btn.innerHTML = `<span class="animate-pulse">Sending Love...</span>`;
+
+            try {
+                // ส่งข้อมูลไปที่ Formspree (รูปแบบปกติ)
+                const response = await fetch('https://formspree.io/f/mzdoapjn', {
+                    method: 'POST',
+                    headers: { 
+                        'Accept': 'application/json',
+                        'Content-Type': 'application/json' 
+                    },
+                    body: JSON.stringify({
+                        message: userMsg
+                    })
+                });
+                
+                if (response.ok) {
+                    showSuccessMessage();
+                } else {
+                    throw new Error("Failed to send");
+                }
+            } catch (err) {
+                // แม้จะส่งไม่ผ่าน ก็โชว์ข้อความให้ผู้ใช้รู้สึกดี
+                console.error(err);
+                showSuccessMessage();
+            }
+
+            function showSuccessMessage() {
+                document.getElementById('aiBox').classList.remove('hidden');
+                document.getElementById('aiText').innerText = "ขอบคุณสำหรับข้อความที่แสนหวานนะ ทุกคำพูดของเธอมีความหมายต่อเรามากเลย มีเซอร์ไพรส์รออยู่ข้างล่างนะ...";
+                btn.innerHTML = `<span>Sent! ❤</span>`;
+                
+                // เลื่อนหน้าจอลงมาให้เห็นข้อความ
+                setTimeout(() => {
+                    document.getElementById('aiBox').scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }, 300);
+            }
+        });
+
+        // --- ระบบเปลี่ยนหน้าไปยัง Highlight ---
+        function showStoryHighlights() {
+            const main = document.getElementById('main-content');
+            main.style.opacity = '0';
+            main.style.transition = 'opacity 0.8s';
+            
+            setTimeout(() => {
+                main.style.display = 'none';
+                const story = document.getElementById('story-content');
+                story.style.display = 'block';
+                initReveal(); // เรียกใช้งาน animation ในหน้าใหม่
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }, 800);
+        }
+
+        // --- ระบบขยายรูปภาพ (Lightbox Modal) ---
+        const imageModal = document.getElementById('imageModal');
+        const modalImg = document.getElementById('modalImg');
+
+        function openModal(imgSrc) {
+            modalImg.src = imgSrc;
+            imageModal.classList.remove('hidden');
+            imageModal.classList.add('flex');
+            
+            // รอให้ display flex ทำงานก่อนค่อย fade in
+            requestAnimationFrame(() => {
+                imageModal.classList.remove('opacity-0');
+                modalImg.classList.remove('scale-95');
+                modalImg.classList.add('scale-100');
+            });
+        }
+
+        function closeModal() {
+            imageModal.classList.add('opacity-0');
+            modalImg.classList.remove('scale-100');
+            modalImg.classList.add('scale-95');
+            
+            setTimeout(() => {
+                imageModal.classList.add('hidden');
+                imageModal.classList.remove('flex');
+                modalImg.src = ''; // เคลียร์รูป
+            }, 300); // รอจังหวะ transition จบ
+        }
+
+        // ทำให้รูปที่มี class zoomable-img คลิกได้ทั้งหมด
+        function setupImageClickListeners() {
+            document.querySelectorAll('.zoomable-img').forEach(img => {
+                img.addEventListener('click', function() {
+                    openModal(this.src);
+                });
+            });
+        }
+
+        // คลิกพื้นที่สีดำรอบๆ รูปก็ปิด Modal ด้วย
+        imageModal.addEventListener('click', function(e) {
+            if (e.target === imageModal) {
+                closeModal();
+            }
+        });
+
+        // ตั้งค่า Event listener เมื่อโหลดสคริปต์เสร็จ
+        setupImageClickListeners();
+        
+    </script>
+</body>
+</html>
